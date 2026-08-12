@@ -1,0 +1,55 @@
+{
+  "name": "Gantt Camiones EMAT",
+  "version": "1",
+  "components": [
+    {
+      "id": "gantt-camiones",
+      "name": "Gantt Camiones",
+      "iconUrl": "https://www.gstatic.com/images/branding/product/1x/data_studio_48dp.png",
+      "type": "VISUALIZATION",
+      "editorUrl": "index.html",
+      "vizUrl": "index.html",
+      "dataTransformation": "TABLE",
+      "data": [
+        {
+          "id": "concept",
+          "label": "Datos",
+          "elements": [
+            {
+              "id": "camion",
+              "label": "Camion",
+              "type": "DIMENSION",
+              "options": { "min": 1, "max": 1 }
+            },
+            {
+              "id": "tipoBloque",
+              "label": "Tipo de bloque",
+              "type": "DIMENSION",
+              "options": { "min": 1, "max": 1 }
+            },
+            {
+              "id": "etiqueta",
+              "label": "Etiqueta",
+              "type": "DIMENSION",
+              "options": { "min": 0, "max": 1 }
+            },
+            {
+              "id": "offsetMin",
+              "label": "Offset minutos",
+              "type": "METRIC",
+              "options": { "min": 1, "max": 1 }
+            },
+            {
+              "id": "duracionMin",
+              "label": "Duracion minutos",
+              "type": "METRIC",
+              "options": { "min": 1, "max": 1 }
+            }
+          ]
+        }
+      ],
+      "style": [],
+      "interactions": []
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
+  .fila { position: relative; height: 32px; margin-bottom: 6px; }
+  .nombre-camion { position: absolute; left: 0; top: 6px; font-size: 12px; width: 90px; }
+  .track { position: absolute; left: 100px; right: 10px; top: 0; bottom: 0; background: #f1efe8; border-radius: 4px; overflow: hidden; }
+  .bloque { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; font-size: 10px; color: white; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="viz-container"></div>
+
+<script src="https://www.gstatic.com/dscc/dscc.js"></script>
+<script>
+
+var COLORES = {
+  'LIBRE': '#1D9E75',
+  'DESPACHO': '#378ADD',
+  'TRASLADO': '#B4B2A9',
+  'ALMUERZO': '#EF9F27',
+  'REGRESO_BODEGA': '#888780'
+};
+
+var MINUTOS_TOTALES_DIA = 660; // 08:00 a 19:00, ajusta segun tu jornada real
+
+function dibujar(data) {
+  var contenedor = document.getElementById('viz-container');
+  contenedor.innerHTML = '';
+
+  var filas = data.tables.DEFAULT;
+  if (!filas || filas.length === 0) {
+    contenedor.innerHTML = '<p style="font-size:12px;color:#888;">Sin datos para mostrar. Revisa que la fuente tenga Camion, Tipo de bloque, Offset y Duracion.</p>';
+    return;
+  }
+
+  var camiones = [];
+  filas.forEach(function(fila) {
+    var nombreCamion = fila.camion[0];
+    if (camiones.indexOf(nombreCamion) === -1) camiones.push(nombreCamion);
+  });
+
+  camiones.forEach(function(camion) {
+    var bloquesCamion = filas.filter(function(f) { return f.camion[0] === camion; });
+
+    var filaDiv = document.createElement('div');
+    filaDiv.className = 'fila';
+
+    var nombreDiv = document.createElement('div');
+    nombreDiv.className = 'nombre-camion';
+    nombreDiv.textContent = camion;
+    filaDiv.appendChild(nombreDiv);
+
+    var trackDiv = document.createElement('div');
+    trackDiv.className = 'track';
+
+    bloquesCamion.forEach(function(fila) {
+      var tipo = fila.tipoBloque[0];
+      var offset = fila.offsetMin[0];
+      var duracion = fila.duracionMin[0];
+      var etiqueta = fila.etiqueta ? fila.etiqueta[0] : '';
+
+      var pctLeft = (offset / MINUTOS_TOTALES_DIA) * 100;
+      var pctWidth = (duracion / MINUTOS_TOTALES_DIA) * 100;
+
+      var bloqueDiv = document.createElement('div');
+      bloqueDiv.className = 'bloque';
+      bloqueDiv.style.left = pctLeft + '%';
+      bloqueDiv.style.width = Math.max(pctWidth - 0.3, 0.5) + '%';
+      bloqueDiv.style.background = COLORES[tipo] || '#999';
+      bloqueDiv.title = tipo + (etiqueta ? ' - ' + etiqueta : '') + ' (' + duracion + ' min)';
+      if (pctWidth > 4 && etiqueta) bloqueDiv.textContent = etiqueta;
+
+      trackDiv.appendChild(bloqueDiv);
+    });
+
+    filaDiv.appendChild(trackDiv);
+    contenedor.appendChild(filaDiv);
+  });
+}
+
+dscc.subscribeToData(dibujar, { transform: dscc.tableTransform });
+
+</script>
+</body>
+</html>
